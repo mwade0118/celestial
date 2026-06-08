@@ -1,0 +1,82 @@
+{%- comment -%}
+  v2 Landing — full-screen video plane. The whole plane is a link into the
+  store (defaults to the clothes grid). Falls back to the bundled landing.mp4
+  asset when no video is set in the theme editor.
+{%- endcomment -%}
+
+<a
+  class="landing"
+  href="{{ section.settings.link | default: routes.all_products_collection_url }}"
+  aria-label="{{ section.settings.cta_text | default: 'Enter the store' | escape }}"
+>
+  <div class="landing__media">
+    {%- if section.settings.video != blank -%}
+      <video
+        class="landing__video"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        {% if section.settings.video.preview_image %}poster="{{ section.settings.video.preview_image | image_url: width: 1920 }}"{% endif %}
+        width="1920"
+        height="1080"
+      >
+        {%- for source in section.settings.video.sources -%}
+          <source src="{{ source.url }}" type="{{ source.mime_type }}">
+        {%- endfor -%}
+      </video>
+    {%- else -%}
+      <video
+        class="landing__video"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        poster="{{ 'landing-poster.jpg' | asset_url }}"
+        width="1920"
+        height="1080"
+      >
+        <source src="{{ 'landing.mp4' | asset_url }}" type="video/mp4">
+      </video>
+    {%- endif -%}
+    <span class="landing__scrim" aria-hidden="true"></span>
+  </div>
+
+  <span class="landing__enter">
+    <span class="landing__cta">{{ section.settings.cta_text | default: 'click anywhere to enter' }}</span>
+    <img class="landing__star" src="{{ 'staroutline.svg' | asset_url }}" alt="" aria-hidden="true" width="64" height="64">
+  </span>
+</a>
+
+{% schema %}
+{
+  "name": "Landing video",
+  "settings": [
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Background video",
+      "info": "Optional. Falls back to the bundled landing video when empty."
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "Call to action text",
+      "default": "click anywhere to enter"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "Entry link",
+      "info": "Where the landing plane leads. Defaults to the clothes grid."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Landing video"
+    }
+  ]
+}
+{% endschema %}

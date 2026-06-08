@@ -1,31 +1,117 @@
 /* Celestial Theme — Main JavaScript */
 
 document.addEventListener('DOMContentLoaded', function () {
-  /* Sidebar menu */
-  var menuToggle = document.querySelector('.header__menu-toggle');
-  var sidebar = document.querySelector('.sidebar');
-  var overlay = document.querySelector('.sidebar-overlay');
-  var closeBtn = document.querySelector('.sidebar__close');
+  /* ============================================
+     Mobile Drawer
+     ============================================ */
+  var menuToggle = document.querySelector('.site-header__menu-toggle');
+  var drawer = document.querySelector('.drawer');
+  var overlay = document.querySelector('.drawer-overlay');
+  var closeBtn = document.querySelector('.drawer__close');
 
-  function openSidebar() {
-    sidebar.classList.add('is-open');
+  function openDrawer() {
+    drawer.classList.add('is-open');
     overlay.classList.add('is-visible');
     menuToggle.setAttribute('aria-expanded', 'true');
+    drawer.removeAttribute('inert');
+    drawer.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    if (closeBtn) closeBtn.focus();
   }
 
-  function closeSidebar() {
-    sidebar.classList.remove('is-open');
+  function closeDrawer() {
+    drawer.classList.remove('is-open');
     overlay.classList.remove('is-visible');
     menuToggle.setAttribute('aria-expanded', 'false');
+    drawer.setAttribute('inert', '');
+    drawer.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    menuToggle.focus();
   }
 
-  if (menuToggle && sidebar) {
-    menuToggle.addEventListener('click', openSidebar);
-    if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
-    if (overlay) overlay.addEventListener('click', closeSidebar);
+  if (menuToggle && drawer) {
+    menuToggle.addEventListener('click', openDrawer);
+    if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+    if (overlay) overlay.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && drawer.classList.contains('is-open')) closeDrawer();
+    });
+
+    // Keep focus inside the drawer while it is open
+    drawer.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab') return;
+      var focusables = drawer.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      if (!focusables.length) return;
+      var first = focusables[0];
+      var last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
   }
+
+  /* ============================================
+     Product Image Carousel
+     ============================================ */
+  document.querySelectorAll('[data-gallery]').forEach(function (gallery) {
+    var slidesEl = gallery.querySelector('[data-slides]');
+    var slides = Array.prototype.slice.call(gallery.querySelectorAll('[data-slide]'));
+    var dots = gallery.querySelectorAll('[data-dot]');
+    var prev = gallery.querySelector('[data-prev]');
+    var next = gallery.querySelector('[data-next]');
+    if (!slidesEl || slides.length < 2) return;
+
+    function centerOf(slide) {
+      return slide.offsetLeft + slide.offsetWidth / 2;
+    }
+
+    // Index whose centre is closest to the viewport centre
+    function currentIndex() {
+      var mid = slidesEl.scrollLeft + slidesEl.clientWidth / 2;
+      var best = 0;
+      var bestDist = Infinity;
+      slides.forEach(function (s, i) {
+        var d = Math.abs(centerOf(s) - mid);
+        if (d < bestDist) { bestDist = d; best = i; }
+      });
+      return best;
+    }
+
+    function goTo(i) {
+      var idx = Math.max(0, Math.min(slides.length - 1, i));
+      var target = centerOf(slides[idx]) - slidesEl.clientWidth / 2;
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      slidesEl.scrollTo({ left: target, behavior: reduce ? 'auto' : 'smooth' });
+    }
+
+    function setActive(i) {
+      dots.forEach(function (d, di) { d.classList.toggle('is-active', di === i); });
+      slides.forEach(function (s, si) { s.classList.toggle('is-active', si === i); });
+    }
+
+    if (prev) prev.addEventListener('click', function () { goTo(currentIndex() - 1); });
+    if (next) next.addEventListener('click', function () { goTo(currentIndex() + 1); });
+
+    dots.forEach(function (dot, di) {
+      dot.addEventListener('click', function () { goTo(di); });
+    });
+
+    var ticking = false;
+    slidesEl.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () {
+        setActive(currentIndex());
+        ticking = false;
+      });
+    });
+
+    setActive(currentIndex());
+  });
 
   /* ============================================
      AJAX Cart
@@ -151,10 +237,10 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* ============================================
-     Bagman Swing Animation (hover + reduced-motion)
+     Bagman Swing Animation — Add to Cart (hover)
      ============================================ */
   var bagWrapper = document.querySelector('.product__add-to-cart-wrapper');
-  var bagAnim = document.querySelector('.bagman-bag animateTransform');
+  var bagAnim = document.querySelector('.product__bagman .bagman-bag animateTransform');
 
   if (bagWrapper && bagAnim) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -174,9 +260,9 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* ============================================
-     Header Bagman Swing Animation (hover + reduced-motion)
+     Bagman Swing Animation — Header mascot (hover)
      ============================================ */
-  var headerMascot = document.querySelector('.header__mascot');
+  var headerMascot = document.querySelector('.site-header__mascot');
   var headerBagAnim = headerMascot ? headerMascot.querySelector('.bagman-bag animateTransform') : null;
 
   if (headerMascot && headerBagAnim) {
@@ -199,8 +285,7 @@ document.addEventListener('DOMContentLoaded', function () {
   /* ============================================
      Product Accordions
      ============================================ */
-  var accordionTriggers = document.querySelectorAll('.accordion__trigger');
-  accordionTriggers.forEach(function(trigger) {
+  document.querySelectorAll('.accordion__trigger').forEach(function(trigger) {
     trigger.addEventListener('click', function() {
       var expanded = this.getAttribute('aria-expanded') === 'true';
       this.setAttribute('aria-expanded', String(!expanded));

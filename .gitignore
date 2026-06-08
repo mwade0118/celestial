@@ -4,3 +4,6 @@ node_modules/
 *.hot-update.*
 .DS_Store
 .mcp.json
+
+# Raw design source (Illustrator files, master photos/video) — kept local, not in the repo
+v2/

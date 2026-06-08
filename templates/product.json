@@ -4,13 +4,6 @@
       "type": "product-template",
       "settings": {},
       "blocks": {
-        "garment_measurements": {
-          "type": "accordion",
-          "settings": {
-            "heading": "GARMENT MEASUREMENTS",
-            "use_product_description": false
-          }
-        },
         "details": {
           "type": "accordion",
           "settings": {
@@ -18,15 +11,22 @@
             "use_product_description": true
           }
         },
+        "sizing": {
+          "type": "accordion",
+          "settings": {
+            "heading": "SIZING",
+            "use_product_description": false
+          }
+        },
         "care": {
           "type": "accordion",
           "settings": {
-            "heading": "CARE AND MAINTENANCE",
+            "heading": "CARE",
             "use_product_description": false
           }
         }
       },
-      "block_order": ["garment_measurements", "details", "care"]
+      "block_order": ["details", "sizing", "care"]
     }
   },
   "order": ["main"]

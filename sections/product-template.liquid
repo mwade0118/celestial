@@ -1,19 +1,38 @@
 <section class="section">
   <div class="container">
     <div class="product">
-      <div class="product__images">
-        {%- for image in product.images limit: 4 -%}
-          <div class="product__image-cell">
-            {{ image | image_url: width: 800 | image_tag: alt: image.alt, loading: 'lazy' }}
-          </div>
-        {%- endfor -%}
-        {%- assign remaining = 4 | minus: product.images.size -%}
-        {%- if remaining > 0 -%}
-          {%- for i in (1..remaining) -%}
-            <div class="product__image-cell">
+      <div class="product__gallery" data-gallery>
+        <div class="product__slides" data-slides>
+          {%- if product.images.size > 0 -%}
+            {%- for image in product.images -%}
+              {%- if forloop.first -%}{%- assign img_loading = 'eager' -%}{%- else -%}{%- assign img_loading = 'lazy' -%}{%- endif -%}
+              <div class="product__slide" data-slide>
+                {{
+                  image
+                  | image_url: width: 1200
+                  | image_tag:
+                      alt: image.alt,
+                      loading: img_loading,
+                      widths: '500, 700, 900, 1200',
+                      sizes: '(max-width: 749px) 100vw, 55vw'
+                }}
+              </div>
+            {%- endfor -%}
+          {%- else -%}
+            <div class="product__slide" data-slide>
               {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
             </div>
-          {%- endfor -%}
+          {%- endif -%}
+        </div>
+
+        {%- if product.images.size > 1 -%}
+          <button type="button" class="product__nav product__nav--prev" data-prev aria-label="Previous image">&lsaquo;</button>
+          <button type="button" class="product__nav product__nav--next" data-next aria-label="Next image">&rsaquo;</button>
+          <div class="product__dots" data-dots>
+            {%- for image in product.images -%}
+              <button type="button" class="product__dot{% if forloop.first %} is-active{% endif %}" data-dot="{{ forloop.index0 }}" aria-label="Go to image {{ forloop.index }}"></button>
+            {%- endfor -%}
+          </div>
         {%- endif -%}
       </div>
 
@@ -134,9 +153,9 @@
     {
       "name": "Product template",
       "blocks": [
-        { "type": "accordion", "settings": { "heading": "GARMENT MEASUREMENTS" } },
         { "type": "accordion", "settings": { "heading": "DETAILS", "use_product_description": true } },
-        { "type": "accordion", "settings": { "heading": "CARE AND MAINTENANCE" } }
+        { "type": "accordion", "settings": { "heading": "SIZING" } },
+        { "type": "accordion", "settings": { "heading": "CARE" } }
       ]
     }
   ]

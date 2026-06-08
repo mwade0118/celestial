@@ -5,7 +5,8 @@
     "menu": "Menu",
     "close": "Close",
     "continue_shopping": "Continue shopping",
-    "page_not_found": "Page not found"
+    "page_not_found": "Page not found",
+    "skip_to_content": "Skip to content"
   },
   "products": {
     "add_to_cart": "Add to cart",
@@ -54,7 +55,8 @@
   "blogs": {
     "read_more": "Read more",
     "by_author": "By {{ author }}",
-    "posted_on": "Posted on {{ date }}"
+    "posted_on": "Posted on {{ date }}",
+    "comments": "Comments"
   },
   "search": {
     "title": "Search",

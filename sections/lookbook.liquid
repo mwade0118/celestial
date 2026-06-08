@@ -1,0 +1,80 @@
+{%- comment -%}
+  v2 Lookbook — fixed-height horizontal carousel. Swipe / arrows / dots move
+  through the editorial images one at a time. Uses image blocks when configured
+  in the editor; otherwise falls back to the bundled lookbook-1…6 assets.
+  Reuses the shared carousel JS via the data-gallery / data-slides hooks.
+{%- endcomment -%}
+
+<section class="lookbook" data-gallery>
+  <h1 class="visually-hidden">{{ page.title | default: 'Lookbook' }}</h1>
+
+  <div class="lookbook__track" data-slides>
+    {%- if section.blocks.size > 0 -%}
+      {%- for block in section.blocks -%}
+        {%- if block.settings.image != blank -%}
+          <figure class="lookbook__item" data-slide {{ block.shopify_attributes }}>
+            {{
+              block.settings.image
+              | image_url: width: 1800
+              | image_tag:
+                  loading: 'lazy',
+                  widths: '600, 900, 1200, 1500, 1800',
+                  sizes: '90vw',
+                  alt: block.settings.image.alt | escape
+            }}
+          </figure>
+        {%- endif -%}
+      {%- endfor -%}
+    {%- else -%}
+      {%- for i in (1..6) -%}
+        <figure class="lookbook__item" data-slide>
+          <img src="{{ 'lookbook-' | append: i | append: '.jpg' | asset_url }}" alt="Celestial lookbook image {{ i }}" loading="lazy" width="1800" height="1200">
+        </figure>
+      {%- endfor -%}
+    {%- endif -%}
+  </div>
+
+  <button type="button" class="lookbook__nav lookbook__nav--prev" data-prev aria-label="Previous image">&lsaquo;</button>
+  <button type="button" class="lookbook__nav lookbook__nav--next" data-next aria-label="Next image">&rsaquo;</button>
+
+  <div class="lookbook__dots" data-dots>
+    {%- if section.blocks.size > 0 -%}
+      {%- for block in section.blocks -%}
+        {%- if block.settings.image != blank -%}
+          <button type="button" class="lookbook__dot{% if forloop.first %} is-active{% endif %}" data-dot="{{ forloop.index0 }}" aria-label="Go to image {{ forloop.index }}"></button>
+        {%- endif -%}
+      {%- endfor -%}
+    {%- else -%}
+      {%- for i in (1..6) -%}
+        <button type="button" class="lookbook__dot{% if forloop.first %} is-active{% endif %}" data-dot="{{ forloop.index0 }}" aria-label="Go to image {{ i }}"></button>
+      {%- endfor -%}
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Lookbook",
+  "tag": "section",
+  "max_blocks": 30,
+  "settings": [],
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Image",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lookbook"
+    }
+  ]
+}
+{% endschema %}

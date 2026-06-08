@@ -1,12 +1,11 @@
 {
   "sections": {
-    "featured_collection": {
-      "type": "featured-collection",
+    "landing": {
+      "type": "hero-landing",
       "settings": {
-        "collection": "all",
-        "products_to_show": 6
+        "cta_text": "click anywhere to enter"
       }
     }
   },
-  "order": ["featured_collection"]
+  "order": ["landing"]
 }

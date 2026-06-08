@@ -31,8 +31,8 @@
 
   {{ content_for_header }}
 </head>
-<body class="template-{{ template.name }}">
-  <a href="#main" class="visually-hidden">{{ 'general.skip_to_content' | t }}</a>
+<body class="template-{{ template.name }}{% if template.suffix != blank %} template-{{ template.name }}-{{ template.suffix }}{% endif %}">
+  <a href="#main" class="skip-link visually-hidden">{{ 'general.skip_to_content' | t }}</a>
 
   {% sections 'header-group' %}
 
