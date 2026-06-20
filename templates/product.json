@@ -11,13 +11,6 @@
             "use_product_description": true
           }
         },
-        "sizing": {
-          "type": "accordion",
-          "settings": {
-            "heading": "SIZING",
-            "use_product_description": false
-          }
-        },
         "care": {
           "type": "accordion",
           "settings": {
@@ -26,7 +19,7 @@
           }
         }
       },
-      "block_order": ["details", "sizing", "care"]
+      "block_order": ["details", "care"]
     }
   },
   "order": ["main"]
